@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anime Sanctuary — 3D Dimensional Vault (Wide Edition)</title>
+  <title>NOCTURNE — Character Archive</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -586,6 +586,17 @@
     .load-error { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%,-50%); width:min(90vw,520px); padding:24px; text-align:center; color:#e2e8f0; background:rgba(16,14,28,.94); border:1px solid rgba(255,255,255,.2); border-radius:16px; line-height:1.7; }
     .load-error code { color:#f9a8d4; }
     @media(max-width:640px){ .music-toggle{right:16px;bottom:16px;width:48px;height:48px;} }
+
+    /* NOCTURNE HOME + NAV */
+    .nocturne-nav{position:fixed;left:0;right:0;top:0;height:76px;padding:0 clamp(22px,5vw,7.8vw);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(8,7,13,.62);backdrop-filter:blur(18px);z-index:90}
+    .nav-brand{display:flex;align-items:center;gap:12px;color:#f8fafc;text-decoration:none}.nav-brand>span{font:italic 32px Georgia;color:#e6b4ca}.nav-brand b{font-size:11px;letter-spacing:1.8px}.nav-brand small{display:block;font-size:8px;letter-spacing:1.6px;color:#85808d;margin-top:4px;font-weight:500}
+    .nav-links{display:flex;gap:clamp(22px,3vw,52px);height:100%;align-items:center}.nav-links a{height:100%;display:flex;align-items:center;gap:9px;color:#aaa5b0;text-decoration:none;font-size:12px;position:relative}.nav-links a:hover,.nav-links a.active{color:#fff}.nav-links a.active:after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:#d99bb8}.nav-links span{color:#d99bb8}
+    .home-screen{position:fixed;inset:0;z-index:50;padding:clamp(130px,16vh,190px) clamp(24px,8vw,140px) 70px;background:radial-gradient(ellipse at 76% 48%,rgba(89,53,83,.12),transparent 42%),#0b0a0f;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:opacity .65s,visibility .65s}.home-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .home-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:#c9c0c9;position:relative;z-index:2}.home-kicker i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d99bb8;margin-right:10px;vertical-align:middle}.home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;position:relative;z-index:2;margin-top:-20px}.home-hero h2{font-size:clamp(64px,9vw,128px);font-weight:500;letter-spacing:-.075em;line-height:.91;color:#f4f1f2}.home-hero h2 em{font-family:Georgia,serif;font-weight:400;color:#d7a5bd;letter-spacing:-.065em}.home-hero p{max-width:270px;font-size:13px;line-height:1.8;color:#aaa3af;margin-bottom:12px}.home-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.17);padding-top:20px;position:relative;z-index:2;font-size:9px;letter-spacing:2px;color:#8b8490}.home-bottom button{border:0;background:transparent;color:#e9dfe7;letter-spacing:1.5px;font-size:10px;cursor:pointer;padding:12px 0}.home-bottom button b{font-size:19px;margin-left:22px;color:#d99bb8}.home-orbit{position:absolute;width:min(52vw,690px);aspect-ratio:1;border:1px solid rgba(215,165,189,.10);border-radius:50%;right:-8%;top:15%;pointer-events:none}.home-orbit:before,.home-orbit:after{content:'';position:absolute;border:1px solid rgba(215,165,189,.08);border-radius:50%;inset:12%}.home-orbit:after{inset:25%}.home-orbit span{position:absolute;width:36%;height:36%;border-radius:50%;background:radial-gradient(circle,rgba(211,147,177,.18),rgba(80,54,85,.03) 70%);left:32%;top:32%}.home-orbit i{position:absolute;width:7px;height:7px;border-radius:50%;background:#d99bb8;top:19%;left:24%;box-shadow:0 0 22px #d99bb8}
+    .hud{top:90px!important}.viewport-3d{visibility:hidden;opacity:0;transition:opacity .5s}.viewport-3d.archive-active{visibility:visible;opacity:1}.scroll-hint{visibility:hidden}.scroll-hint.archive-active{visibility:visible}
+    .detail-tabs{display:flex;gap:clamp(24px,4vw,54px);padding:18px clamp(18px,4vw,36px) 0;border-bottom:1px solid rgba(255,255,255,.1);position:relative;z-index:3}.detail-tabs button{border:0;background:none;color:#89818e;padding:12px 0 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}.detail-tabs button.active{color:#f2eaf0;border-color:#d99bb8}.detail-tabs button span{font-size:9px;color:#a88da0;margin-left:5px}.detail-panel{display:none}.detail-panel.active{display:block}.photo-archive-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px;gap:20px}.photo-archive-head h3{font-size:clamp(28px,4vw,42px);font-weight:500;letter-spacing:-.05em;color:#f1edf1}.photo-archive-head span{font-size:9px;letter-spacing:1px;color:#837b88}.photo-gallery{columns:3 220px;column-gap:12px}.photo-item{break-inside:avoid;margin:0 0 12px;position:relative;overflow:hidden;background:#15121a;border:1px solid rgba(255,255,255,.12);cursor:pointer}.photo-item img{width:100%;height:auto;display:block;transition:transform .6s}.photo-item:hover img{transform:scale(1.035)}.photo-item figcaption{position:absolute;left:12px;bottom:12px;font-size:9px;letter-spacing:1px;color:#fff;text-shadow:0 1px 8px #000}.video-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.video-item{padding:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025)}.video-item video{width:100%;max-height:340px;background:#000}.video-item h4{margin:10px 0 5px;color:#eee}.video-item p{font-size:12px;color:#aaa}.detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:24px 0}.detail-facts div{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)}.detail-facts small{display:block;color:#887e8b;font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}.detail-facts b{font-size:13px;color:#ded7e0}.lightbox{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:5vw}.lightbox.open{display:flex}.lightbox img{max-width:100%;max-height:90vh;object-fit:contain}.lightbox button{position:absolute;right:24px;top:20px;background:none;border:1px solid #777;color:#fff;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}
+    @media(max-width:700px){.nocturne-nav{height:64px;padding:0 18px}.nav-brand>span{font-size:27px}.nav-links{gap:15px}.nav-links a{font-size:10px}.home-screen{padding:115px 24px 34px}.home-hero{display:block;margin:auto 0}.home-hero h2{font-size:clamp(58px,15vw,92px)}.home-hero p{margin-top:26px;max-width:250px}.home-orbit{width:95vw;right:-45%;top:25%}.home-bottom{font-size:8px}.hud{top:72px!important}.detail-facts{grid-template-columns:1fr}.photo-gallery{columns:2 130px}.detail-tabs{gap:22px}.detail-tabs button{font-size:11px}}
+
   </style>
 </head>
 <body>
@@ -606,11 +617,28 @@
   <!-- Partikel Cahaya Melayang -->
   <canvas class="particles-layer" id="particlesCanvas"></canvas>
 
+  <!-- Navigasi utama Nocturne -->
+  <nav class="nocturne-nav">
+    <a class="nav-brand" href="#home" data-page="home"><span>N.</span><b>NOCTURNE<small>CHARACTER ARCHIVE</small></b></a>
+    <div class="nav-links"><a href="#characters" data-page="characters">Characters <span id="navCount">00</span></a><a href="#about" data-page="about">About</a><a href="#contact" data-page="contact">Contact</a></div>
+  </nav>
+
+  <!-- Halaman awal Nocturne -->
+  <section class="home-screen" id="homeScreen">
+    <div class="home-kicker"><i></i> THE COLLECTION / <span id="homeCount">000</span> ENTRIES</div>
+    <div class="home-hero">
+      <div><h2>Characters<br><em>with a story.</em></h2></div>
+      <p>A small collection of characters, each with their own world, details, and stories to discover.</p>
+    </div>
+    <div class="home-bottom"><span>AN ARCHIVE OF STORIES</span><button id="enterArchive" type="button">EXPLORE THE ARCHIVE <b>↗</b></button></div>
+    <div class="home-orbit" aria-hidden="true"><span></span><i></i></div>
+  </section>
+
   <!-- HUD Header -->
   <header class="hud">
     <div class="brand">
-      <h1>Anime Sanctuary 3D</h1>
-      <p>Scroll menyelami dimensi • Hover karakter untuk atmosfer & info • Klik untuk profil</p>
+      <h1>NOCTURNE</h1>
+      <p>CHARACTER ARCHIVE</p>
     </div>
     <div class="depth-meter">
       <span class="depth-dot"></span>
@@ -649,8 +677,15 @@
         </a>
       </div>
 
+      <nav class="detail-tabs" id="detailTabs">
+        <button class="active" data-tab="about">01 &nbsp; About</button>
+        <button data-tab="photos">02 &nbsp; Foto <span id="photoCount">00</span></button>
+        <button data-tab="videos">03 &nbsp; Video <span id="videoCount">00</span></button>
+      </nav>
       <div class="detail-content">
-        <div id="detailDescription"></div>
+        <div id="detailDescription" class="detail-panel active" data-panel="about"></div>
+        <div id="detailPhotos" class="detail-panel" data-panel="photos"></div>
+        <div id="detailVideos" class="detail-panel" data-panel="videos"></div>
 
         <div class="overscroll-notice">
           Scroll terus setelah mentok bawah (atau mentok atas) untuk kembali ke lorong 3D
@@ -663,6 +698,7 @@
   </section>
   <button class="music-toggle" id="musicToggle" type="button" aria-label="Aktifkan musik" aria-pressed="false" title="Putar / hentikan musik">♫</button>
   <audio id="siteMusic" loop preload="none"></audio>
+  <div class="lightbox" id="photoLightbox"><button type="button" id="closeLightbox">×</button><img id="lightboxImage" alt="Foto karakter"></div>
   <script>
     (async function initNocturne() {
     // Data karakter dibaca langsung dari folder karakter/ (GitHub Pages compatible).
@@ -722,7 +758,30 @@
     const detailTitle = document.getElementById('detailTitle');
     const detailVisitLink = document.getElementById('detailVisitLink');
     const detailDescription = document.getElementById('detailDescription');
+    const detailPhotos = document.getElementById('detailPhotos');
+    const detailVideos = document.getElementById('detailVideos');
+    const detailTabs = document.getElementById('detailTabs');
     const overscrollBar = document.getElementById('overscrollBar');
+    const homeScreen = document.getElementById('homeScreen');
+    const viewport3d = document.getElementById('viewport3d');
+    const scrollHintEl = document.getElementById('scrollHint');
+    const navLinks = [...document.querySelectorAll('.nav-links a')];
+    function showPage(page) {
+      const isArchive = page === 'characters';
+      homeScreen.classList.toggle('hidden', isArchive);
+      viewport3d.classList.toggle('archive-active', isArchive);
+      scrollHintEl.classList.toggle('archive-active', isArchive);
+      document.body.style.height = isArchive ? '750vh' : '100vh';
+      document.body.style.overflowY = isArchive ? 'auto' : 'hidden';
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === page));
+      if (isArchive) { window.scrollTo(0,0); targetProgress = 0; currentProgress = 0; }
+    }
+    document.querySelectorAll('[data-page]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const page=a.dataset.page; if(page==='about'||page==='contact') { showPage('home'); document.querySelector('.home-bottom').scrollIntoView({behavior:'smooth'}); } else { location.hash=page; showPage(page); } }));
+    document.getElementById('enterArchive').addEventListener('click', () => { location.hash='characters'; showPage('characters'); });
+    window.addEventListener('hashchange', () => showPage(location.hash.replace('#','') || 'home'));
+    showPage(location.hash.replace('#','') || 'home');
+    document.getElementById('navCount').textContent = String(waifuCharacters.length).padStart(2,'0');
+    document.getElementById('homeCount').textContent = String(waifuCharacters.length).padStart(3,'0');
 
     let activeBgSlot = 0;
     let isDetailOpen = false;
@@ -997,18 +1056,26 @@
       isDetailOpen = true;
       overscrollAccumulator = 0;
       overscrollBar.style.width = '0%';
-
       detailBannerImg.src = char.image;
       detailSquareImg.src = char.image;
       detailSeries.textContent = char.series;
       detailTitle.textContent = char.name;
       if (char.link) { detailVisitLink.href = char.link; detailVisitLink.style.display = 'inline-flex'; }
       else { detailVisitLink.removeAttribute('href'); detailVisitLink.style.display = 'none'; }
-
-      detailDescription.innerHTML = char.description
-        .map(paragraph => `<p>${paragraph}</p>`)
-        .join('');
-
+      const about = char.about || {};
+      const paragraphs = about.paragraphs || char.description || [];
+      detailDescription.innerHTML = `<h3>${about.lead || char.shortDesc || ''}</h3>${paragraphs.map(p=>`<p>${p}</p>`).join('')}`;
+      if (Array.isArray(about.facts) && about.facts.length) detailDescription.insertAdjacentHTML('beforeend', `<div class="detail-facts">${about.facts.map(f=>`<div><small>${f[0]}</small><b>${f[1]}</b></div>`).join('')}</div>`);
+      if (about.notes) detailDescription.insertAdjacentHTML('beforeend', `<p>${about.notes}</p>`);
+      const photos = char.photos || [];
+      document.getElementById('photoCount').textContent = String(photos.length).padStart(2,'0');
+      detailPhotos.innerHTML = `<div class="photo-archive-head"><h3>Photo archive.</h3><span>${String(photos.length).padStart(2,'0')} IMAGES / SELECT TO EXPAND</span></div>` + (photos.length ? `<div class="photo-gallery">${photos.map((p,i)=>`<figure class="photo-item"><img src="${p.src}" alt="${p.title || char.name}" loading="lazy" data-full="${p.src}"><figcaption>${p.title || `Image ${i+1}`}</figcaption></figure>`).join('')}</div>` : '<p>Belum ada foto untuk karakter ini.</p>');
+      const videos = char.videos || [];
+      document.getElementById('videoCount').textContent = String(videos.length).padStart(2,'0');
+      detailVideos.innerHTML = videos.length ? `<div class="photo-archive-head"><h3>Video archive.</h3><span>${String(videos.length).padStart(2,'0')} VIDEOS</span></div><div class="video-list">${videos.map(v=>`<article class="video-item">${v.url ? `<video controls preload="metadata" src="${v.url}"></video>` : ''}<h4>${v.title || 'Untitled video'}</h4><p>${v.description || ''}</p></article>`).join('')}</div>` : '<p>Belum ada video untuk karakter ini.</p>';
+      detailTabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='about'));
+      document.querySelectorAll('.detail-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel==='about'));
+      detailPhotos.querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{document.getElementById('lightboxImage').src=img.dataset.full;document.getElementById('photoLightbox').classList.add('open');}));
       detailOverlay.scrollTop = 0;
       detailOverlay.classList.add('open');
       detailOverlay.setAttribute('aria-hidden', 'false');
@@ -1023,6 +1090,11 @@
     }
 
     btnCloseDetail.addEventListener('click', closeCharacterDetail);
+    detailTabs.addEventListener('click', e => { const b=e.target.closest('button[data-tab]'); if(!b)return; detailTabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b)); document.querySelectorAll('.detail-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===b.dataset.tab)); });
+    const photoLightbox=document.getElementById('photoLightbox');
+    const closeLightbox=()=>photoLightbox.classList.remove('open');
+    document.getElementById('closeLightbox').addEventListener('click',closeLightbox);
+    photoLightbox.addEventListener('click',e=>{if(e.target===photoLightbox)closeLightbox();});
 
     detailOverlay.addEventListener('click', (e) => {
       if (e.target === detailOverlay) {

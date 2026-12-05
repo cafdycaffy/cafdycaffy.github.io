@@ -1,20 +1,26 @@
-# NOCTURNE — 3D Corridor (Static HTML)
+# NOCTURNE — Character Archive
 
-Versi ini memakai `zoom-animate-v2.html` sebagai dasar visual/animasi 3D. Data karakter dibaca dari `karakter/manifest.json` dan setiap `karakter/<id>/data.json`. Tidak memakai PHP, Node, build, atau database.
+Website statis untuk GitHub Pages. Tidak memakai PHP, database, Node.js, atau proses build.
 
-## Jalankan lokal
-1. Ekstrak ZIP.
-2. Jalankan `run-local.bat`.
-3. Buka `http://localhost:8000`. Jangan buka `index.html` dengan `file://`, karena browser memblokir `fetch()` untuk membaca JSON lokal.
-
-## Upload GitHub Pages
-Upload seluruh isi folder ini ke root repository (pastikan `index.html` sejajar dengan folder `karakter/` dan `music/`). Aktifkan Pages dari Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+## Upload ke GitHub Pages
+1. Ekstrak ZIP ini.
+2. Upload seluruh isi folder (index.html, karakter/, music/, music-data.json) ke root repository.
+3. Pastikan `karakter/manifest.json` ikut di-upload.
+4. Aktifkan GitHub Pages dari Settings → Pages → Deploy from a branch → main → /(root).
 
 ## Menambah karakter
-1. Buat folder `karakter/<id-karakter>/`.
-2. Isi `data.json` mengikuti contoh folder `akari`, `mika`, atau `rei`.
-3. Tambahkan ID folder ke array `characters` dalam `karakter/manifest.json`.
-4. Masukkan thumbnail dan foto ke folder `image/`, video ke `video/`. Gunakan path relatif seperti `./karakter/akari/image/thumbnail.jpg`.
+1. Buat folder baru di `karakter/`, misalnya `karakter/nama-karakter/`.
+2. Buat `data.json` mengikuti contoh folder Akari/Rei/Mika.
+3. Simpan gambar di `image/`, video di `video/`.
+4. Tambahkan ID folder ke array `characters` pada `karakter/manifest.json`.
+5. Path gambar/video di data.json harus relatif dari root website, misalnya `./karakter/nama-karakter/image/thumbnail.jpg`.
+
+## Data foto dan video
+`photos` berisi objek `{ "title": "Judul", "src": "./karakter/id/image/foto.jpg" }`. Ukuran foto otomatis mengikuti rasio asli gambar (tidak dipaksa kotak).
+`videos` berisi `{ "title": "Trailer", "description": "...", "url": "./karakter/id/video/trailer.mp4" }`.
 
 ## Musik
-Atur `music-data.json`, lalu letakkan file audio pada path yang ditulis di `src`. Tombol musik menyimpan pilihan aktif/nonaktif. Browser dapat memblokir autoplay setelah refresh; jika diblokir, pengguna perlu menekan tombol musik sekali lagi.
+Masukkan file audio ke folder `music/`, lalu atur `music-data.json`. Tombol musik menyimpan pilihan pengguna. Autoplay dapat diblokir browser sampai pengguna pernah menekan tombol play.
+
+## Tes lokal
+Jalankan `run-local.bat` atau gunakan Live Server. Jangan membuka `index.html` langsung dengan alamat `file://` karena browser memblokir fetch JSON.
