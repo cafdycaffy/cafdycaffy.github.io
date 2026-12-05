@@ -33,30 +33,17 @@ async function loadCharacterData() {
     }));
     characters.splice(0, characters.length, ...loaded.filter(Boolean));
     renderCards();
-    startCardPortraitCycle();
     if (window.renderRoute) window.renderRoute(false);
-  } catch (error) { console.error('Gagal memuat karakter:', error); }
+  } catch (error) {
+    console.error('Gagal memuat karakter:', error);
+    const message = document.createElement('div');
+    message.className = 'character-load-error';
+    message.innerHTML = '<strong>Character archive belum dapat dimuat.</strong><span>Pastikan folder karakter/ dan manifest.json ikut di-upload pada lokasi yang sama dengan index.html.</span>';
+    if (grid && !grid.querySelector('.character-load-error')) grid.appendChild(message);
+    const count = $('entryCount'); if (count) count.textContent = 'LOAD ERROR';
+  }
 }
 
-let portraitCycleTimer = null;
-function startCardPortraitCycle() {
-  if (portraitCycleTimer) clearInterval(portraitCycleTimer);
-  portraitCycleTimer = setInterval(() => {
-    document.querySelectorAll(".card-photo-cycle").forEach(img => {
-      const c = getCharacter(img.dataset.characterId);
-      const photos = (c?.photos || []).filter(p => p.src);
-      if (photos.length < 2) return;
-      let next = photos.findIndex(p => p.src === img.getAttribute("src"));
-      next = (next + 1) % photos.length;
-      img.style.opacity = "0";
-      setTimeout(() => { img.src = photos[next].src; img.style.opacity = "1"; }, 250);
-    });
-  }, 4800);
-}
-function pickCharacterImage(c) {
-  const photos = (c?.photos || []).filter(p => p.src);
-  return photos.length ? photos[Math.floor(Math.random() * photos.length)].src : (c?.thumbnail || "");
-}
 function getCharacter(id) { return characters.find(c => c.id === id); }
 function currentRoute() {
   const raw = location.hash.replace(/^#\/?/, "");
@@ -115,13 +102,13 @@ function clearCardAtmosphere() {
 
 function renderCards() {
   grid.innerHTML = characters.map((c, i) => {
-    const img = c.photos?.find(p => p.src)?.src || c.thumbnail || "";
+    const img = c.thumbnail || c.photos.find(p => p.src)?.src || "";
     const topFacts = (c.about?.facts || []).slice(0, 2);
     const pillsHtml = topFacts.map(([k, v]) => `<span class="card-fact-pill"><b>${escapeHtml(k)}:</b> ${escapeHtml(v)}</span>`).join("");
     return `<button class="character-card" type="button" data-character="${escapeHtml(c.id)}" style="--card-accent:${escapeHtml(c.accent)};animation-delay:${i * 90}ms" aria-label="Buka dokumentasi ${escapeHtml(c.name)}">
       <div class="card-art">
         <div class="card-holo-grid" aria-hidden="true"></div>
-        <div class="card-portrait">${img ? `<img class="card-photo-cycle" src="${escapeHtml(img)}" data-character-id="${escapeHtml(c.id)}" alt="${escapeHtml(c.name)}" loading="lazy">` : `<span class="card-initial-glyph">${escapeHtml(c.initial)}</span>`}</div>
+        <div class="card-portrait">${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(c.name)}" loading="lazy">` : `<span class="card-initial-glyph">${escapeHtml(c.initial)}</span>`}</div>
       </div>
       <div class="card-topline">
         <span class="card-entry-badge">ENTRY / ${escapeHtml(c.number)}</span>
@@ -165,7 +152,7 @@ function renderCards() {
 }
 function openDetail(id, trigger) {
   const c=getCharacter(id); if(!c)return; currentCharacter=c; lastFocus=trigger||document.activeElement;
-  const portrait=pickCharacterImage(c);
+  const portrait=c.thumbnail||c.photos.find(p=>p.src)?.src||"";
   $("detailImage").src=portrait; $("detailImage").style.display=portrait?"block":"none"; $("detailImage").alt=c.name;
   $("detailImageWrap").style.background=`radial-gradient(ellipse at 50% 30%, ${c.accent}88, transparent 60%),linear-gradient(145deg,#30252f,#17151b)`;
   $("detailImageWrap").style.setProperty("--detail-accent",c.accent); $("detailPanel").style.setProperty("--detail-accent",c.accent);
@@ -191,7 +178,7 @@ function renderDocs(c, tab = "about") {
   $("heroMonogram").textContent = c.initial;
   $("docsHero").style.background = `radial-gradient(ellipse at 72% 28%, ${c.accent}8a, transparent 42%),linear-gradient(120deg,#111014,#201a24)`;
   const heroImage = $("heroImage");
-  const portrait = pickCharacterImage(c);
+  const portrait = c.thumbnail || c.photos.find(p => p.src)?.src || "";
   if (portrait) { heroImage.src = portrait; heroImage.style.display = "block"; $("heroMonogram").style.display = "none"; }
   else { heroImage.removeAttribute("src"); heroImage.style.display = "none"; $("heroMonogram").style.display = "grid"; }
   $("docsHeroImage").style.background = `radial-gradient(ellipse at 50% 30%, ${c.accent}55, transparent 65%)`;
@@ -273,10 +260,29 @@ async function renderAbout(c) {
 function renderPhotos(c) {
   const withPhotos = c.photos || [];
   const head = `<div class="photos-heading"><h2>Photo archive<span style="color:var(--accent)">.</span></h2><p>${String(withPhotos.length).padStart(2,"0")} IMAGES / SELECT TO EXPAND</p></div>`;
-  if (!withPhotos.length) { $("tabPanel").innerHTML = `${head}<div class="photo-empty"><strong>No photos yet.</strong><p>Tambahkan foto untuk karakter ini di array <code>photos</code> pada script.js.</p></div>`; return; }
-  const cards = withPhotos.map((p,i) => `<button class="photo-item" type="button" data-photo-index="${i}" style="--photo-accent:${escapeHtml(p.tone || c.accent)};animation-delay:${Math.min(i*45,360)}ms" aria-label="Perbesar foto ${escapeHtml(p.title)}">${p.src ? `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy">` : `<span class="photo-placeholder">${escapeHtml(c.initial)}</span>`}<span class="photo-label">${escapeHtml(p.title || `PHOTO ${i+1}`)}</span></button>`).join("");
+  if (!withPhotos.length) { $("tabPanel").innerHTML = `${head}<div class="photo-empty"><strong>No photos yet.</strong><p>Tambahkan foto untuk karakter ini di data.json.</p></div>`; return; }
+  const cards = withPhotos.map((p,i) => `<button class="photo-item photo-pending" type="button" data-photo-index="${i}" style="--photo-accent:${escapeHtml(p.tone || c.accent)};animation-delay:${Math.min(i*45,360)}ms" aria-label="Perbesar foto ${escapeHtml(p.title)}">${p.src ? `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy">` : `<span class="photo-placeholder">${escapeHtml(c.initial)}</span>`}<span class="photo-label">${escapeHtml(p.title || `PHOTO ${i+1}`)}</span></button>`).join("");
   $("tabPanel").innerHTML = `${head}<div class="photo-grid">${cards}</div>`;
-  $("tabPanel").querySelectorAll("[data-photo-index]").forEach(button => button.addEventListener("click", () => openLightbox(Number(button.dataset.photoIndex), button)));
+  const panel = $("tabPanel");
+  panel.querySelectorAll(".photo-item img").forEach(img => {
+    const classify = () => {
+      const item = img.closest(".photo-item");
+      if (!item || !img.naturalWidth || !img.naturalHeight) return;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      item.classList.remove("photo-pending","photo-portrait","photo-square","photo-landscape","photo-wide");
+      if (ratio < 0.78) item.classList.add("photo-portrait");
+      else if (ratio > 1.65) item.classList.add("photo-wide");
+      else if (ratio > 1.18) item.classList.add("photo-landscape");
+      else item.classList.add("photo-square");
+    };
+    if (img.complete) classify(); else img.addEventListener("load", classify, {once:true});
+    img.addEventListener("error", () => {
+      const item=img.closest(".photo-item"); if (!item) return;
+      img.remove(); item.classList.remove("photo-pending");
+      const ph=document.createElement("span"); ph.className="photo-placeholder"; ph.textContent=c.initial||"N"; item.prepend(ph);
+    }, {once:true});
+  });
+  panel.querySelectorAll("[data-photo-index]").forEach(button => button.addEventListener("click", () => openLightbox(Number(button.dataset.photoIndex), button)));
 }
 function toEmbedUrl(url) {
   if (!url) return "";
@@ -514,156 +520,146 @@ renderRoute(false);
 
 
 // ============================================================
-// 3D HELIX CAROUSEL ENGINE (Active Theory Inspired)
+// NOCTURNE 3D CHARACTER CORRIDOR
+// Scroll moves the camera through a 3D corridor, like zoom-animate-v2.html.
+// Cards remain connected to the existing character data and detail navigation.
 // ============================================================
 (() => {
+  const section = $("characterHelixSection");
+  const stage = $("characterGrid");
+  const spine = $("helixSpine");
+  const indicator = $("helixActiveIndicator");
+  const prev = $("helixPrevBtn");
+  const next = $("helixNextBtn");
+  if (!section || !stage) return;
+
   let currentProgress = 0;
   let targetProgress = 0;
-  let hoveredIndex = -1;
-  let rafId = null;
+  let mouseX = 0, mouseY = 0, smoothMouseX = 0, smoothMouseY = 0;
+  let lastCount = 0;
+  let rafStarted = false;
 
-  function updateHelixTrackHeight() {
-    const section = $("characterHelixSection");
-    if (!section) return;
-    const count = Math.max(characters.length, 3);
-    // Tinggi scroll proporsional dengan jumlah karakter agar putaran nyaman
-    section.style.height = `${Math.max(220, count * 75)}vh`;
+  const laneFor = index => {
+    const pattern = [0, -1, 1, -2, 2, -1, 1, 0, 2, -2];
+    return pattern[index % pattern.length];
+  };
+
+  function cardsNow() {
+    return Array.from(stage.querySelectorAll('.character-card'));
   }
 
-  function computeScrollTarget() {
-    const section = $("characterHelixSection");
-    if (!section || gallery.classList.contains("view-hidden")) return;
+  function metrics() {
+    const w = window.innerWidth;
+    if (w < 640) return { lane: Math.min(92, w * .19), z: 470, wave: 13 };
+    if (w < 1024) return { lane: Math.min(205, w * .205), z: 560, wave: 20 };
+    return { lane: Math.min(330, w * .205), z: 620, wave: 27 };
+  }
+
+  function syncTrack() {
+    const cards = cardsNow();
+    const count = cards.length;
+    lastCount = count;
+    if (!count) {
+      section.style.height = '100vh';
+      if (indicator) indicator.textContent = 'NO CHARACTERS';
+      return;
+    }
+    // Give each character a comfortable scroll interval, including on mobile.
+    section.style.height = `${Math.max(250, (count - 1) * 145 + 115)}vh`;
+    targetProgress = Math.max(0, Math.min(1, targetProgress));
+    requestAnimationFrame(readScroll);
+  }
+
+  function readScroll() {
+    if (!section || gallery.classList.contains('view-hidden')) return;
     const rect = section.getBoundingClientRect();
-    const scrollable = rect.height - window.innerHeight;
-    if (scrollable <= 0) return;
-    const scrolled = -rect.top;
-    targetProgress = Math.max(0, Math.min(1, scrolled / scrollable));
+    const range = Math.max(1, section.offsetHeight - window.innerHeight);
+    targetProgress = Math.max(0, Math.min(1, -rect.top / range));
   }
 
-  function scrollToCharacterIndex(idx) {
-    const section = $("characterHelixSection");
-    if (!section || characters.length <= 1) return;
-    const clamped = Math.max(0, Math.min(characters.length - 1, idx));
-    const ratio = clamped / (characters.length - 1);
-    const sectionTop = window.scrollY + section.getBoundingClientRect().top;
-    const scrollable = section.offsetHeight - window.innerHeight;
-    window.scrollTo({
-      top: sectionTop + ratio * scrollable,
-      behavior: "smooth"
-    });
+  function goTo(index) {
+    const count = cardsNow().length;
+    if (!count) return;
+    const safe = (index + count) % count;
+    const range = Math.max(0, section.offsetHeight - window.innerHeight);
+    const top = window.scrollY + section.getBoundingClientRect().top + (count <= 1 ? 0 : safe / (count - 1) * range);
+    window.scrollTo({ top, behavior: 'smooth' });
   }
 
-  function animateHelix() {
-    const section = $("characterHelixSection");
-    const spine = $("helixSpine");
-    const indicator = $("helixActiveIndicator");
-    const cards = grid ? Array.from(grid.querySelectorAll(".character-card")) : [];
+  function nearestIndex() {
+    const count = cardsNow().length;
+    return count <= 1 ? 0 : Math.round(targetProgress * (count - 1));
+  }
 
-    if (section && !gallery.classList.contains("view-hidden") && cards.length > 0) {
-      // Smooth inertia (lerp)
-      currentProgress += (targetProgress - currentProgress) * 0.085;
+  window.addEventListener('mousemove', event => {
+    mouseX = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2;
+    mouseY = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2;
+  }, { passive: true });
+  window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', () => { syncTrack(); readScroll(); }, { passive: true });
+  prev?.addEventListener('click', () => goTo(nearestIndex() - 1));
+  next?.addEventListener('click', () => goTo(nearestIndex() + 1));
 
+  // Keep the 3D track in sync whenever character JSON finishes loading or cards rerender.
+  const originalRenderCards = renderCards;
+  renderCards = function() {
+    originalRenderCards.apply(this, arguments);
+    syncTrack();
+  };
+
+  function frame() {
+    const cards = cardsNow();
+    if (cards.length && !gallery.classList.contains('view-hidden')) {
+      currentProgress += (targetProgress - currentProgress) * .075;
+      smoothMouseX += (mouseX - smoothMouseX) * .055;
+      smoothMouseY += (mouseY - smoothMouseY) * .055;
+
+      const { lane, z: zSpacing, wave } = metrics();
       const count = cards.length;
-      const isMobile = window.innerWidth < 768;
-      const radiusX = isMobile ? Math.min(window.innerWidth * 0.34, 175) : Math.min(window.innerWidth * 0.27, 360);
-      const radiusZ = isMobile ? 210 : 370;
-      const verticalSpread = isMobile ? 165 : 210;
-
-      // Total rotasi mengelilingi bone sesuai progress scroll
-      const activeFloatIndex = currentProgress * Math.max(1, count - 1);
-      const baseAngleOffset = -activeFloatIndex * ((Math.PI * 2) / Math.max(count, 3.2));
+      const cameraZ = currentProgress * Math.max(0, count - 1) * zSpacing;
+      const active = Math.max(0, Math.min(count - 1, Math.round(currentProgress * (count - 1))));
 
       if (spine) {
-        const spineRot = currentProgress * 180;
-        const spineY = (currentProgress - 0.5) * -70;
-        spine.style.zIndex = "5";
-        spine.style.transform = `translate3d(-50%, calc(-50% + ${spineY.toFixed(1)}px), 0px) rotateY(${spineRot.toFixed(1)}deg)`;
+        spine.style.zIndex = '10';
+        spine.style.transform = `translate3d(-50%, -50%, 0) rotateY(${smoothMouseX * -5.5}deg) rotateX(${smoothMouseY * 2.5}deg)`;
       }
+      stage.style.transform = `rotateY(${smoothMouseX * -2.8}deg) rotateX(${smoothMouseY * 1.8}deg)`;
 
-      let frontMostIdx = 0;
-      let maxZ = -Infinity;
+      let closest = 0, closestDistance = Infinity;
+      cards.forEach((card, index) => {
+        const depth = -index * zSpacing + cameraZ;
+        const laneIndex = laneFor(index);
+        const x = laneIndex * lane;
+        const y = Math.sin(index * 1.17 + currentProgress * 4.5) * wave + (Math.abs(laneIndex) === 2 ? -14 : 0);
+        const distance = Math.abs(depth);
+        if (distance < closestDistance) { closestDistance = distance; closest = index; }
 
-      cards.forEach((card, i) => {
-        const angleStep = (Math.PI * 2) / Math.max(count, 3.2);
-        const angle = i * angleStep + baseAngleOffset;
+        const depthNorm = Math.max(0, Math.min(1, (depth + 720) / 1440));
+        const isFront = depth >= 0;
+        const isNear = distance < zSpacing * .52;
+        const scale = .72 + depthNorm * .28;
+        const opacity = depth > 520 ? Math.max(0, 1 - (depth - 520) / 260) : depth < -1900 ? Math.max(.12, 1 - Math.abs(depth + 1900) / 1700) : .42 + depthNorm * .58;
+        const blur = depth < -160 ? Math.min(3.2, Math.abs(depth + 160) * .004) : 0;
+        const rotateY = laneIndex * -11 + smoothMouseX * -2.5;
+        const rotateZ = laneIndex * .8;
 
-        // Posisi 3D melingkari poros tengah & naik-turun mengikuti scroll
-        const x = Math.sin(angle) * radiusX;
-        const z = Math.cos(angle) * radiusZ;
-        const y = (i - activeFloatIndex) * verticalSpread;
-
-        if (z > maxZ) {
-          maxZ = z;
-          frontMostIdx = i;
-        }
-
-        // Kedalaman relatif terhadap poros tengah (z = 0 adalah posisi poros bone)
-        const depthNorm = (z + radiusZ) / (2 * radiusZ); // 0 (belakang) -> 1 (depan)
-        const isHovered = hoveredCardId === card.dataset.character;
-
-        const baseScale = 0.66 + depthNorm * 0.38;
-        const scale = isHovered ? baseScale * 1.05 : baseScale;
-        const opacity = Math.max(0.28, 0.32 + depthNorm * 0.68);
-        const blur = !isHovered && z < -40 ? Math.min(4.5, Math.abs(z + 40) * 0.013) : 0;
-        const rotateY = Math.sin(angle) * 28; // Sedikit menghadap kontur silinder 3D
-        const rotateZ = Math.sin(angle) * -2.2;
-
-        // Z-index: poros bone berada di z-index: 10.
-        // Card dengan z > 0 berada di depan bone (> 10), card dengan z <= 0 di belakang bone (< 10).
-        const isFront = z >= -10;
-        const zIndex = isHovered ? 40 : (isFront ? Math.round(15 + depthNorm * 15) : Math.round(1 + depthNorm * 3));
-
-        card.style.zIndex = String(zIndex);
-        card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : "none";
-        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.zIndex = isFront ? String(20 + Math.round(depthNorm * 10)) : String(Math.max(0, 8 - Math.round(depthNorm * 7)));
+        card.style.opacity = String(Math.max(0, Math.min(1, opacity)));
+        card.style.filter = blur > .1 ? `blur(${blur.toFixed(2)}px)` : 'none';
+        card.style.pointerEvents = depth > 620 || depth < -2400 ? 'none' : 'auto';
+        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), ${depth.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.classList.toggle('corridor-nearest', isNear);
       });
 
-      if (indicator && characters[frontMostIdx]) {
-        const activeChar = characters[frontMostIdx];
-        indicator.textContent = `${activeChar.number} / ${activeChar.name.split(" ")[0].toUpperCase()}`;
+      if (indicator && characters[closest]) {
+        const c = characters[closest];
+        indicator.textContent = `${c.number} / ${c.name.split(' ')[0].toUpperCase()}`;
       }
     }
-
-    rafId = requestAnimationFrame(animateHelix);
+    requestAnimationFrame(frame);
   }
 
-  window.addEventListener("scroll", computeScrollTarget, { passive: true });
-  window.addEventListener("resize", () => {
-    updateHelixTrackHeight();
-    computeScrollTarget();
-  }, { passive: true });
-
-  $("helixPrevBtn")?.addEventListener("click", () => {
-    const count = characters.length;
-    if (!count) return;
-    const currentIdx = Math.round(targetProgress * (count - 1));
-    scrollToCharacterIndex((currentIdx - 1 + count) % count);
-  });
-
-  $("helixNextBtn")?.addEventListener("click", () => {
-    const count = characters.length;
-    if (!count) return;
-    const currentIdx = Math.round(targetProgress * (count - 1));
-    scrollToCharacterIndex((currentIdx + 1) % count);
-  });
-
-  // Hook ke renderCards & renderRoute agar tinggi track selalu sinkron saat data JSON selesai dimuat
-  const origRenderCards = renderCards;
-  renderCards = function() {
-    origRenderCards.apply(this, arguments);
-    updateHelixTrackHeight();
-    computeScrollTarget();
-  };
-
-  const origRenderRoute = renderRoute;
-  renderRoute = function() {
-    origRenderRoute.apply(this, arguments);
-    updateHelixTrackHeight();
-    computeScrollTarget();
-  };
-
-  updateHelixTrackHeight();
-  computeScrollTarget();
-  if (!rafId) animateHelix();
+  syncTrack();
+  readScroll();
+  if (!rafStarted) { rafStarted = true; requestAnimationFrame(frame); }
 })();
