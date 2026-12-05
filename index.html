@@ -1,204 +1,1126 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111014">
-  <meta name="description" content="A cinematic character archive.">
-  <title>NOCTURNE — Character Archive</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Sanctuary — 3D Dimensional Vault (Wide Edition)</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #06050c;
+      --accent-pink: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #38bdf8;
+      --glass: rgba(16, 14, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      height: 750vh;
+    }
+
+    /* ================= DYNAMIC AMBIENT BACKGROUND ================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-layer {
+      position: absolute;
+      inset: -6%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(36px) brightness(0.42) saturate(1.45);
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ambient-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ambient-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.12) 0%, rgba(6, 5, 12, 0.86) 82%),
+        linear-gradient(to bottom, rgba(6, 5, 12, 0.7), transparent 22%, transparent 78%, rgba(6, 5, 12, 0.92));
+    }
+
+    /* ================= 3D PERSPECTIVE FLOOR, CEILING & SIDE RAILS ================= */
+    .sanctuary-grid {
+      position: fixed;
+      inset: 0;
+      perspective: 850px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .grid-plane-floor,
+    .grid-plane-ceiling {
+      position: absolute;
+      left: -50%;
+      width: 200%;
+      height: 120%;
+      background-image:
+        linear-gradient(to right, rgba(167, 139, 250, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 63, 94, 0.16) 1px, transparent 1px);
+      background-size: 65px 65px;
+    }
+
+    .grid-plane-floor {
+      bottom: -34%;
+      transform: rotateX(76deg);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.88) 12%, transparent 74%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.88) 12%, transparent 74%);
+    }
+
+    .grid-plane-ceiling {
+      top: -34%;
+      transform: rotateX(-76deg);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.78) 12%, transparent 74%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.78) 12%, transparent 74%);
+    }
+
+    .particles-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* ================= HUD & SCROLL PROGRESS ================= */
+    .hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: clamp(16px, 2.6vw, 28px) clamp(18px, 4vw, 44px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff, #f472b6, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: clamp(0.74rem, 1.3vw, 0.85rem);
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .depth-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 14, 28, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      color: #e2e8f0;
+    }
+
+    .depth-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      box-shadow: 0 0 12px var(--accent-pink);
+    }
+    .scroll-hint {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+      animation: pulseHint 2.2s infinite ease-in-out;
+      transition: opacity 0.4s ease;
+    }
+
+    .scroll-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, #f43f5e, transparent);
+      border-radius: 2px;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, 0); }
+      50% { opacity: 1; transform: translate(-50%, -6px); }
+    }
+
+    /* ================= 3D CORRIDOR STAGE ================= */
+    .viewport-3d {
+      position: fixed;
+      inset: 0;
+      perspective: 1150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .corridor-world {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    /* ================= PORTRAIT ANIME / WAIFU CARD ================= */
+    .waifu-card {
+      position: absolute;
+      width: clamp(190px, 18.5vw, 265px);
+      height: clamp(280px, 27.5vw, 395px);
+      left: calc(clamp(190px, 18.5vw, 265px) / -2);
+      top: calc(clamp(280px, 27.5vw, 395px) / -2);
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    .waifu-card:hover {
+      border-color: #f472b6;
+      box-shadow:
+        0 28px 65px rgba(244, 63, 94, 0.5),
+        0 0 32px rgba(139, 92, 246, 0.4);
+      z-index: 9999 !important;
+    }
+
+    .card-art-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .card-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.45s ease;
+    }
+
+    .waifu-card:hover .card-art {
+      transform: scale(1.08);
+      filter: brightness(0.76);
+    }
+
+    .card-art-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(8, 6, 16, 0.96) 0%,
+        rgba(8, 6, 16, 0.42) 42%,
+        rgba(8, 6, 16, 0.04) 100%
+      );
+      transition: background 0.4s ease;
+    }
+
+    .waifu-card:hover .card-art-wrap::after {
+      background: linear-gradient(
+        to top,
+        rgba(8, 6, 16, 0.98) 12%,
+        rgba(8, 6, 16, 0.76) 58%,
+        rgba(8, 6, 16, 0.2) 100%
+      );
+    }
+
+    .card-series-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      background: rgba(12, 10, 24, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      max-width: calc(100% - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 3;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .card-title {
+      font-size: clamp(1rem, 1.35vw, 1.18rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-hover-reveal {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(10px);
+      transition: max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease,
+                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-top 0.32s ease;
+    }
+
+    .waifu-card:hover .card-hover-reveal,
+    .waifu-card:focus-within .card-hover-reveal {
+      max-height: 130px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 8px;
+    }
+
+    .card-short-desc {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .btn-visit {
+      display: inline-block;
+      width: 100%;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.5);
+    }
+
+    .btn-visit:hover {
+      filter: brightness(1.16);
+      transform: scale(1.02);
+    }
+    /* ================= CHARACTER DETAIL MODAL / PAGE ================= */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 5, 14, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(14px, 3vw, 40px);
+    }
+
+    .detail-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-container {
+      max-width: 860px;
+      margin: 12px auto 60px;
+      background: #100e1c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 32px 95px rgba(0, 0, 0, 0.88);
+      transform: translateY(45px) scale(0.96);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .detail-overlay.open .detail-container {
+      transform: translateY(0) scale(1);
+    }
+
+    .btn-close-detail {
+      position: fixed;
+      top: clamp(16px, 3vw, 26px);
+      right: clamp(16px, 3vw, 28px);
+      z-index: 110;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(20, 16, 38, 0.85);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-close-detail:hover {
+      background: #f43f5e;
+      border-color: #f43f5e;
+      transform: rotate(90deg);
+    }
+
+    .detail-banner {
+      width: 100%;
+      height: clamp(210px, 36vw, 350px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+
+    .detail-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #100e1c 6%, transparent 78%);
+    }
+
+    .detail-header {
+      padding: 0 clamp(18px, 4vw, 36px);
+      margin-top: clamp(-48px, -6vw, -66px);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(14px, 2.5vw, 24px);
+      flex-wrap: wrap;
+    }
+
+    .detail-square-icon {
+      width: clamp(88px, 14vw, 126px);
+      height: clamp(88px, 14vw, 126px);
+      border-radius: 22px;
+      object-fit: cover;
+      object-position: top center;
+      border: 3px solid #2e1f47;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+
+    .detail-title-group {
+      flex: 1;
+      min-width: 200px;
+      padding-bottom: 4px;
+    }
+
+    .detail-series {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #f472b6;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .detail-title {
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .detail-visit-btn {
+      padding: 12px 30px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.48);
+      transition: transform 0.25s ease, filter 0.25s ease;
+      margin-bottom: 4px;
+    }
+
+    .detail-visit-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+    }
+
+    .detail-content {
+      padding: clamp(20px, 3.5vw, 32px) clamp(18px, 4vw, 36px) 36px;
+      color: #cbd5e1;
+      line-height: 1.78;
+      font-size: clamp(0.95rem, 1.4vw, 1.03rem);
+    }
+
+    .detail-content p {
+      margin-bottom: 16px;
+    }
+
+    .overscroll-notice {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+    }
+
+    .overscroll-bar-wrap {
+      width: 140px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      margin: 10px auto 0;
+      overflow: hidden;
+    }
+
+    .overscroll-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6);
+      transition: width 0.1s linear;
+    }
+
+    @media (hover: none) {
+      .waifu-card.is-front .card-hover-reveal {
+        max-height: 130px;
+        opacity: 1;
+        transform: translateY(0);
+        margin-top: 8px;
+      }
+      .detail-visit-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    .music-toggle {
+      position: fixed; right: 24px; bottom: 24px; z-index: 80;
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.25); color: #fff;
+      background: linear-gradient(135deg, rgba(244,114,182,.88), rgba(139,92,246,.9));
+      box-shadow: 0 8px 28px rgba(139,92,246,.3); cursor: pointer;
+      font-size: 1.25rem; display: grid; place-items: center;
+      backdrop-filter: blur(12px); transition: transform .25s, filter .25s;
+    }
+    .music-toggle:hover { transform: scale(1.08); filter: brightness(1.15); }
+    .music-toggle[aria-pressed="true"] { box-shadow: 0 0 0 4px rgba(244,114,182,.16), 0 8px 28px rgba(139,92,246,.4); }
+    .load-error { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%,-50%); width:min(90vw,520px); padding:24px; text-align:center; color:#e2e8f0; background:rgba(16,14,28,.94); border:1px solid rgba(255,255,255,.2); border-radius:16px; line-height:1.7; }
+    .load-error code { color:#f9a8d4; }
+    @media(max-width:640px){ .music-toggle{right:16px;bottom:16px;width:48px;height:48px;} }
+  </style>
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="route-transition" id="routeTransition" aria-hidden="true"><span>NOCTURNE</span></div>
-  <main id="app">
-    <section class="welcome-screen" id="welcome" aria-label="Welcome">
-      <div class="welcome-side welcome-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> A PERSONAL CHARACTER ARCHIVE</div>
-        <div class="welcome-title-wrap">
-          <p class="welcome-kicker">A little world of stories</p>
-          <h1>Welcome<br><em>to my</em> website<span class="period">.</span></h1>
-          <p class="welcome-description">Tempat menyimpan karakter, cerita, dan potongan dunia yang ingin dikenang.</p>
-          <button class="enter-button" id="enterButton"><span>Kunjungi Sekarang</span><span class="button-arrow" aria-hidden="true">↗</span></button>
-        </div>
-        <div class="welcome-foot"><span>SCROLL LESS. FEEL MORE.</span><span>EST. MMXXVI</span></div>
-      </div>
-      <div class="welcome-side welcome-art">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div>
-        <div class="art-number">01 <span>/</span> 03</div><div class="art-vertical">CHARACTER ARCHIVE — PERSONAL COLLECTION</div>
-        <div class="art-center"><div class="art-ring"><div class="art-ring-inner"></div></div><div class="art-monogram">N<span>.</span></div><div class="art-caption">STORIES LIVE HERE</div></div>
-        <div class="art-bottom"><span>AN OPEN CANVAS</span><span class="art-line"></span><span>MEDAN, ID</span></div>
-      </div>
-    </section>
 
-    <section class="gallery-screen view-hidden" id="gallery" aria-label="Character gallery">
-      <div class="gallery-atmosphere" id="galleryAtmosphere" aria-hidden="true"></div>
-      <header class="site-header">
-        <a class="brand" href="#/home" aria-label="Nocturne home"><span class="brand-mark">N<span>.</span></span><span class="brand-name">NOCTURNE<small>CHARACTER ARCHIVE</small></span></a>
-        <nav class="desktop-nav" aria-label="Main navigation">
-          <a class="nav-link active" href="#/characters">Characters <span id="navCount">03</span></a>
-          <a class="nav-link" href="#/about">About</a>
-          <a class="nav-link" href="#/contact">Contact</a>
-        </nav>
-        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button>
-      </header>
-      <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-        <a href="#/characters">Characters <span id="mobileCount">03</span></a><a href="#/about">About</a><a href="#/contact">Contact</a>
-      </nav>
-      <section class="gallery-intro" id="characters">
-        <div class="intro-label"><span class="eyebrow-dot"></span> THE COLLECTION / <span id="collectionCount">001—003</span></div>
-        <div class="intro-row"><h2>Characters<br><em>with a story.</em></h2><p>A small collection of characters, each with their own world, details, and stories to discover.</p></div>
-        <div class="intro-rule"><span>SELECT A CHARACTER</span><span class="rule-line"></span><span id="entryCount">03 ENTRIES</span></div>
-      </section>
-      <section class="character-helix-section" id="characterHelixSection" aria-label="Daftar karakter 3D">
-        <div class="helix-sticky-viewport" id="helixViewport">
-          <div class="helix-ambient-particles" aria-hidden="true"></div>
-          <div class="helix-spine" id="helixSpine" aria-hidden="true">
-            <svg viewBox="0 0 180 960" class="helix-spine-svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="idolBeamCore" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#b67f98" stop-opacity="0"/>
-                  <stop offset="25%" stop-color="#e5c2d1" stop-opacity="0.75"/>
-                  <stop offset="50%" stop-color="#8498c2" stop-opacity="0.95"/>
-                  <stop offset="75%" stop-color="#b67f98" stop-opacity="0.75"/>
-                  <stop offset="100%" stop-color="#8498c2" stop-opacity="0"/>
-                </linearGradient>
-                <linearGradient id="idolRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#b67f98" stop-opacity="0.8"/>
-                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.9"/>
-                  <stop offset="100%" stop-color="#8498c2" stop-opacity="0.8"/>
-                </linearGradient>
-                <filter id="cyberGlow" x="-40%" y="-20%" width="180%" height="140%">
-                  <feGaussianBlur stdDeviation="5" result="blur"/>
-                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-                </filter>
-              </defs>
-              <!-- Poros Cahaya Holografik & Jalur Frekuensi -->
-              <line x1="90" y1="0" x2="90" y2="960" stroke="url(#idolBeamCore)" stroke-width="2.5"/>
-              <line x1="82" y1="0" x2="82" y2="960" stroke="#ffffff18" stroke-width="1" stroke-dasharray="3 9"/>
-              <line x1="98" y1="0" x2="98" y2="960" stroke="#ffffff18" stroke-width="1" stroke-dasharray="3 9"/>
+  <!-- Dynamic Ambient Background -->
+  <div class="ambient-bg">
+    <div class="ambient-layer active" id="bgLayerA"></div>
+    <div class="ambient-layer" id="bgLayerB"></div>
+    <div class="ambient-vignette"></div>
+  </div>
 
-              <!-- Node Resonansi Idol & Teknologi -->
-              <g filter="url(#cyberGlow)" fill="none" stroke="url(#idolRingGrad)">
-                <circle cx="90" cy="110" r="18" stroke-width="1.2" stroke-dasharray="14 6"/>
-                <circle cx="90" cy="110" r="6" fill="#e5c2d1" fill-opacity="0.4" stroke-width="1"/>
-                <polygon points="90,225 106,245 90,265 74,245" stroke-width="1.3" fill="#191620" fill-opacity="0.6"/>
-                <circle cx="90" cy="245" r="24" stroke-width="0.8" stroke-opacity="0.45"/>
-                <circle cx="90" cy="380" r="22" stroke-width="1.4" stroke-dasharray="22 8"/>
-                <path d="M62,380 L76,380 M104,380 L118,380" stroke-width="1.5"/>
-                <circle cx="90" cy="380" r="7" fill="#8498c2" fill-opacity="0.5"/>
-                <polygon points="90,485 114,515 90,545 66,515" stroke-width="1.5" fill="#191620" fill-opacity="0.7"/>
-                <circle cx="90" cy="515" r="32" stroke-width="1" stroke-dasharray="6 6"/>
-                <circle cx="90" cy="515" r="9" fill="#ffffff" fill-opacity="0.65"/>
-                <circle cx="90" cy="655" r="20" stroke-width="1.3" stroke-dasharray="18 7"/>
-                <circle cx="90" cy="655" r="6" fill="#b67f98" fill-opacity="0.5"/>
-                <polygon points="90,775 104,793 90,811 76,793" stroke-width="1.2"/>
-                <circle cx="90" cy="793" r="24" stroke-width="0.8" stroke-opacity="0.4"/>
-              </g>
-            </svg>
-          </div>
-          <div class="helix-stage" id="characterGrid"></div>
-          <div class="helix-hud" aria-hidden="true">
-            <div class="helix-hud-left">
-              <span class="helix-hud-kicker">3D ARCHIVE ORBIT</span>
-              <span class="helix-hud-sub">SCROLL TO ROTATE · HOVER TO SHIFT ATMOSPHERE</span>
-            </div>
-            <div class="helix-hud-controls">
-              <button type="button" class="helix-nav-btn" id="helixPrevBtn" aria-label="Karakter sebelumnya">« PREV</button>
-              <span class="helix-active-indicator" id="helixActiveIndicator">001 / AKARI</span>
-              <button type="button" class="helix-nav-btn" id="helixNextBtn" aria-label="Karakter berikutnya">NEXT »</button>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="about-strip" id="about">
-        <div class="about-index">A—01</div><div><p class="section-label">ABOUT THIS SPACE</p><h3>A place for the<br><em>characters we keep.</em></h3></div>
-        <p class="about-copy">Arsip kecil untuk karakter dan cerita favorit. Terinspirasi oleh hololive production dan hololive ERROR sebagai referensi penyajian karakter dan atmosfer visual. Situs ini tidak berafiliasi dengan COVER Corp.</p>
-      </section>
-      <footer class="site-footer" id="contact">
-        <a class="footer-brand" href="#/home">NOCTURNE<span>.</span></a><span class="footer-copy">© <span id="year"></span> NOCTURNE. ALL RIGHTS RESERVED.</span><a class="back-top" href="#/characters">BACK TO TOP ↑</a>
-      </footer>
-    </section>
+  <!-- 3D Perspective Floor & Ceiling Grid -->
+  <div class="sanctuary-grid">
+    <div class="grid-plane-floor" id="gridFloor"></div>
+    <div class="grid-plane-ceiling" id="gridCeiling"></div>
+  </div>
 
-    <section class="docs-screen view-hidden" id="docs" aria-label="Dokumentasi karakter">
-      <header class="site-header docs-header">
-        <a class="brand" href="#/characters" aria-label="Kembali ke galeri"><span class="brand-mark">N<span>.</span></span><span class="brand-name">NOCTURNE<small>CHARACTER ARCHIVE</small></span></a>
-        <div class="docs-breadcrumb"><a href="#/characters">CHARACTERS</a><span>/</span><span id="crumbName">CHARACTER</span></div>
-        <button class="back-gallery" id="backGallery"><span>←</span><span>Gallery</span></button>
-      </header>
-      <section class="docs-hero" id="docsHero">
-        <div class="docs-hero-image" id="docsHeroImage"><span class="hero-monogram" id="heroMonogram">A</span><img id="heroImage" alt=""></div>
-        <div class="docs-hero-shade"></div>
-        <div class="docs-hero-content">
-          <div class="intro-label"><span class="eyebrow-dot"></span> CHARACTER DOCUMENTATION / <span id="docsIndex">001</span></div>
-          <p class="docs-subtitle" id="docsSubtitle">THE STARGAZER</p>
-          <h1 id="docsName">Akari Hoshino</h1>
-          <p class="docs-hero-description" id="docsSummary">A short introduction to this character.</p>
-          <div class="docs-hero-meta"><span id="docsTag">DREAMER</span><span class="meta-line"></span><span>ARCHIVE ENTRY <b id="docsEntry">001</b></span></div>
-        </div>
-        <button class="hero-back" id="heroBack" aria-label="Kembali ke galeri">↙ <span>BACK TO CHARACTERS</span></button>
-      </section>
-      <div class="docs-main">
-        <div class="docs-tabs-wrap">
-          <div class="docs-tabs" role="tablist" aria-label="Kategori dokumentasi">
-            <button class="docs-tab active" role="tab" id="tabAbout" aria-selected="true" aria-controls="tabPanel" data-tab="about"><span>01</span> About</button>
-            <button class="docs-tab" role="tab" id="tabPhotos" aria-selected="false" aria-controls="tabPanel" data-tab="photos"><span>02</span> Foto <b id="photoCount">00</b></button>
-            <button class="docs-tab" role="tab" id="tabVideos" aria-selected="false" aria-controls="tabPanel" data-tab="videos"><span>03</span> Video <b id="videoCount">00</b></button>
-          </div>
-          <div class="tabs-caption">EXPLORE THIS CHARACTER <span>↘</span></div>
-        </div>
-        <div class="tab-panel" id="tabPanel" role="tabpanel" aria-labelledby="tabAbout"></div>
-      </div>
-      <footer class="site-footer docs-footer">
-        <a class="footer-brand" href="#/characters">NOCTURNE<span>.</span></a><span class="footer-copy">© <span id="docsYear"></span> NOCTURNE. ALL RIGHTS RESERVED.</span><a class="back-top" href="#/docs">BACK TO TOP ↑</a>
-      </footer>
-    </section>
+  <!-- Partikel Cahaya Melayang -->
+  <canvas class="particles-layer" id="particlesCanvas"></canvas>
+
+  <!-- HUD Header -->
+  <header class="hud">
+    <div class="brand">
+      <h1>Anime Sanctuary 3D</h1>
+      <p>Scroll menyelami dimensi • Hover karakter untuk atmosfer & info • Klik untuk profil</p>
+    </div>
+    <div class="depth-meter">
+      <span class="depth-dot"></span>
+      <span id="depthText">SECTOR 01</span>
+    </div>
+  </header>
+
+  <!-- Petunjuk Scroll -->
+  <div class="scroll-hint" id="scrollHint">
+    <span>Scroll Menyelam</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <!-- Stage Lorong 3D Utama -->
+  <main class="viewport-3d" id="viewport3d">
+    <div class="corridor-world" id="corridorWorld"></div>
   </main>
 
-  <aside class="music-widget" id="musicWidget" aria-label="Pemutar musik">
-    <button class="music-fab" id="musicFab" aria-label="Buka pemutar musik" aria-expanded="false"><span class="music-fab-glyph">♫</span><i class="music-fab-pulse"></i></button>
-    <section class="music-panel" id="musicPanel" aria-label="Music player" aria-hidden="true">
-      <div class="music-panel-head"><div class="music-panel-brand"><span class="music-mini-mark">N.</span><div><strong>NOCTURNE RADIO</strong><small>YOUR PERSONAL SOUNDTRACK</small></div></div><div class="music-head-actions"><button id="musicMaximize" class="music-close music-maximize" aria-label="Perbesar pemutar" title="Perbesar">⤢</button><button id="musicClose" class="music-close" aria-label="Tutup pemutar">×</button></div></div>
-      <div class="music-now-art" id="musicNowArt"><span>♫</span><div class="music-art-orbit"></div></div>
-      <div class="music-track-meta"><span class="music-live-label"><i></i> NOW PLAYING</span><h3 id="musicTrackTitle">Belum ada lagu</h3><p id="musicTrackArtist">Tambahkan audio lokal melalui editor</p></div>
-      <p class="music-source-note" id="musicSourceNote">LOCAL AUDIO · KONTROL PENUH</p><div class="music-provider" id="musicProvider" hidden></div><div class="music-progress-wrap" id="musicProgress"><span id="musicCurrentTime">0:00</span><input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Posisi lagu"><span id="musicDuration">0:00</span></div>
-      <div class="music-controls"><button id="musicShuffle" aria-label="Acak lagu" title="Acak">⤨</button><button id="musicPrev" aria-label="Lagu sebelumnya">|◀</button><button id="musicPlay" class="music-play" aria-label="Putar">▶</button><button id="musicNext" aria-label="Lagu berikutnya">▶|</button><button id="musicRepeat" aria-label="Ulangi lagu" title="Ulangi">↻</button></div>
-      <div class="music-volume-row"><span>♫</span><input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="Volume"><button id="musicMute" aria-label="Bisukan">VOL</button></div>
-      <div class="music-library-tools"><label class="music-search"><span>⌕</span><input id="musicSearch" type="search" placeholder="Cari judul atau artis…" autocomplete="off" aria-label="Cari lagu"></label><span id="musicSearchCount" class="music-search-count">0 lagu</span></div><div class="music-library-layout"><nav class="music-alpha-index" id="musicAlphaIndex" aria-label="Indeks lagu"></nav><div class="music-library-results"><div class="music-playlist-head"><span>LOCAL LIBRARY</span><span id="musicPlaylistCount">00 TRACKS</span></div><div class="music-playlist" id="musicPlaylist"><p class="music-empty">Playlist masih kosong.</p></div></div></div>
-      <label class="music-autoplay"><input type="checkbox" id="musicAutoPlayPublic"><span class="music-check"></span><span><strong>Play start web open</strong><small>Coba putar otomatis saat website dibuka</small></span></label>
-      <p class="music-browser-note">Catatan: browser dapat memblokir autoplay saat halaman dibuka. Jika diblokir, tekan tombol play sekali.</p>
-    </section>
-    <audio id="musicAudio" preload="metadata"></audio>
-  </aside>
-  <div class="detail-overlay" id="detailOverlay" aria-hidden="true">
-    <button class="overlay-backdrop" id="overlayBackdrop" aria-label="Tutup detail karakter"></button>
-    <article class="detail-panel" id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="detailName">
-      <button class="detail-close" id="detailClose" aria-label="Tutup detail">×</button>
-      <div class="detail-main-grid">
-        <div class="detail-image-wrap" id="detailImageWrap"><img id="detailImage" alt=""><div class="detail-image-shade"></div><span class="detail-counter" id="detailCounter">CHARACTER / 001</span><span class="detail-image-word">PORTRAIT</span></div>
-        <aside class="detail-side-info"><div class="detail-side-kicker"><span>NOCTURNE / CHARACTER FILE</span><span id="detailIndex">001</span></div><p class="detail-tag" id="detailTag">THE COLLECTION</p><h2 id="detailName">Character name</h2><p class="detail-side-subtitle" id="detailSubtitle">CHARACTER PROFILE</p><div class="detail-facts" id="detailFacts"></div><div class="detail-side-note"><span>ARCHIVE STATUS</span><strong>REGISTERED CHARACTER</strong></div></aside>
-      </div>
-      <section class="detail-lower"><div class="detail-description-block"><div class="detail-section-kicker">01 / CHARACTER OVERVIEW</div><div class="detail-description" id="detailDescription"><p>Deskripsi karakter.</p></div></div><button class="detail-more" id="detailMore" type="button"><span class="detail-more-kicker">CHARACTER ARCHIVE / <span id="detailMoreNumber">001</span></span><span class="detail-more-title">MORE / DETAIL</span><span class="detail-more-arrow" aria-hidden="true">↗</span></button><div class="detail-bottom"><span>SCROLL TO EXPLORE · SCROLL PAST END TO CLOSE</span><span class="detail-bottom-line"></span><span id="detailBottomNumber">001 / 003</span></div></section>
-    </article>
-  </div>
+  <!-- Halaman Detail Informasi Karakter -->
+  <section class="detail-overlay" id="detailOverlay" aria-hidden="true">
+    <button class="btn-close-detail" id="btnCloseDetail" aria-label="Tutup Halaman Profil">✕</button>
 
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button class="lightbox-backdrop" id="lightboxBackdrop" aria-label="Tutup foto"></button>
-    <button class="lightbox-close" id="lightboxClose" aria-label="Tutup foto">×</button>
-    <button class="lightbox-arrow lightbox-prev" id="lightboxPrev" aria-label="Foto sebelumnya">‹</button>
-    <figure class="lightbox-figure" id="lightboxFigure"><img id="lightboxImage" alt=""><figcaption><span id="lightboxCaption">CHARACTER PHOTO</span><span id="lightboxCounter">01 / 04</span></figcaption></figure>
-    <button class="lightbox-arrow lightbox-next" id="lightboxNext" aria-label="Foto berikutnya">›</button>
-  </div>
-  <div class="video-lightbox" id="videoLightbox" aria-hidden="true">
-    <button class="video-lightbox-backdrop" id="videoLightboxBackdrop" aria-label="Tutup video"></button>
-    <button class="video-lightbox-close" id="videoLightboxClose" aria-label="Tutup video">×</button>
-    <button class="video-lightbox-arrow" id="videoLightboxPrev" aria-label="Video sebelumnya">‹</button>
-    <div class="video-lightbox-content"><div class="video-lightbox-player" id="videoLightboxPlayer"></div><div class="video-lightbox-caption"><span id="videoLightboxTitle">VIDEO ARCHIVE</span><span id="videoLightboxCount">01 / 01</span></div></div>
-    <button class="video-lightbox-arrow" id="videoLightboxNext" aria-label="Video berikutnya">›</button>
-  </div>
-  <script src="script.js"></script>
+    <article class="detail-container" id="detailContainer">
+      <div class="detail-banner">
+        <img id="detailBannerImg" src="" alt="Banner Karakter" />
+      </div>
+
+      <div class="detail-header">
+        <img class="detail-square-icon" id="detailSquareImg" src="" alt="Ikon Karakter" />
+        <div class="detail-title-group">
+          <div class="detail-series" id="detailSeries">SERIES NAME</div>
+          <h2 class="detail-title" id="detailTitle">Character Name</h2>
+        </div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="detail-visit-btn" id="detailVisitLink">
+          Visit Profile
+        </a>
+      </div>
+
+      <div class="detail-content">
+        <div id="detailDescription"></div>
+
+        <div class="overscroll-notice">
+          Scroll terus setelah mentok bawah (atau mentok atas) untuk kembali ke lorong 3D
+          <div class="overscroll-bar-wrap">
+            <div class="overscroll-bar" id="overscrollBar"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Aktifkan musik" aria-pressed="false" title="Putar / hentikan musik">♫</button>
+  <audio id="siteMusic" loop preload="none"></audio>
+  <script>
+    (async function initNocturne() {
+    // Data karakter dibaca langsung dari folder karakter/ (GitHub Pages compatible).
+    async function loadCharacterData() {
+      const manifestResponse = await fetch('./karakter/manifest.json', { cache: 'no-store' });
+      if (!manifestResponse.ok) throw new Error('karakter/manifest.json tidak ditemukan.');
+      const manifest = await manifestResponse.json();
+      const ids = Array.isArray(manifest) ? manifest : manifest.characters;
+      if (!Array.isArray(ids) || !ids.length) throw new Error('Daftar karakter di manifest.json masih kosong.');
+      const loaded = await Promise.all(ids.map(async (entry, index) => {
+        const id = typeof entry === 'string' ? entry : entry.id;
+        const folder = typeof entry === 'string' ? entry : (entry.folder || entry.id);
+        const response = await fetch(`./karakter/${folder}/data.json`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Gagal membaca karakter/${folder}/data.json`);
+        const data = await response.json();
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+        const image = data.thumbnail || photos[0]?.src || `./karakter/${folder}/image/thumbnail.png`;
+        const paragraphs = data.about?.paragraphs || [];
+        return {
+          ...data,
+          id: data.id || id,
+          name: data.name || folder,
+          series: data.tag || data.subtitle || 'NOCTURNE ARCHIVE',
+          shortDesc: data.description || data.about?.lead || 'Character archive entry.',
+          image,
+          link: data.link || data.website || '',
+          description: paragraphs.length ? paragraphs : [data.about?.lead || data.description || 'Belum ada deskripsi untuk karakter ini.'],
+          colors: [data.accent || '#31233b', '#8b5cf6', '#f9a8d4'],
+          number: data.number || String(index + 1).padStart(3, '0')
+        };
+      }));
+      return loaded;
+    }
+    let waifuCharacters;
+    try {
+      waifuCharacters = await loadCharacterData();
+    } catch (error) {
+      document.body.insertAdjacentHTML('beforeend', `<div class="load-error"><strong>Character archive belum dapat dimuat.</strong><br>${String(error.message || error)}<br><br>Pastikan <code>index.html</code>, <code>karakter/manifest.json</code>, dan folder karakter ikut di-upload. Untuk tes lokal, buka melalui server lokal, bukan <code>file://</code>.</div>`);
+      return;
+    }
+
+    // ================= INISIALISASI ELEMEN =================
+    // ================= INISIALISASI ELEMEN =================
+    const corridorWorld = document.getElementById('corridorWorld');
+    const bgLayerA = document.getElementById('bgLayerA');
+    const bgLayerB = document.getElementById('bgLayerB');
+    const scrollHint = document.getElementById('scrollHint');
+    const depthText = document.getElementById('depthText');
+    const gridFloor = document.getElementById('gridFloor');
+    const gridCeiling = document.getElementById('gridCeiling');
+
+    const detailOverlay = document.getElementById('detailOverlay');
+    const btnCloseDetail = document.getElementById('btnCloseDetail');
+    const detailBannerImg = document.getElementById('detailBannerImg');
+    const detailSquareImg = document.getElementById('detailSquareImg');
+    const detailSeries = document.getElementById('detailSeries');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailVisitLink = document.getElementById('detailVisitLink');
+    const detailDescription = document.getElementById('detailDescription');
+    const overscrollBar = document.getElementById('overscrollBar');
+
+    let activeBgSlot = 0;
+    let isDetailOpen = false;
+
+    bgLayerA.style.backgroundImage = `url('${waifuCharacters[0].image}')`;
+
+    function changeAmbientBackground(imageUrl) {
+      if (activeBgSlot === 0) {
+        bgLayerB.style.backgroundImage = `url('${imageUrl}')`;
+        bgLayerB.classList.add('active');
+        bgLayerA.classList.remove('active');
+        activeBgSlot = 1;
+      } else {
+        bgLayerA.style.backgroundImage = `url('${imageUrl}')`;
+        bgLayerA.classList.add('active');
+        bgLayerB.classList.remove('active');
+        activeBgSlot = 0;
+      }
+    }
+
+    // ================= GENERATE CARD DALAM 5 JALUR LORONG 3D =================
+    let cardNodes = [];
+    // Gandakan daftar karakter menjadi 24 kartu agar lorong 5 jalur terisi penuh & mendalam
+    const vaultItems = [...waifuCharacters, ...waifuCharacters];
+
+    function getLanePattern() {
+      const w = window.innerWidth;
+      if (w < 640) {
+        // Mobile: 3 jalur agar tidak bertumpuk
+        return [0, -1, 1];
+      } else if (w < 1024) {
+        // Tablet / Laptop kecil: 5 jalur (tengah, dalam kiri/kanan, luar kiri/kanan)
+        return [0, -1, 1, -2, 2];
+      }
+      // Desktop / Monitor Lebar: 5 jalur penuh dengan pola gelombang simetris
+      return [0, -1, 1, -2, 2, -1, 1, 0, -2, 2];
+    }
+
+    function buildCorridorCards() {
+      corridorWorld.innerHTML = '';
+      cardNodes = [];
+      const pattern = getLanePattern();
+
+      vaultItems.forEach((char, index) => {
+        const card = document.createElement('article');
+        card.className = 'waifu-card';
+
+        card.innerHTML = `
+          <div class="card-art-wrap">
+            <span class="card-series-badge">${char.series}</span>
+            <img class="card-art" src="${char.image}" alt="${char.name}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${char.name}</h3>
+            <div class="card-hover-reveal">
+              <p class="card-short-desc">${char.shortDesc}</p>
+              ${char.link ? `<a href="${char.link}" target="_blank" rel="noopener noreferrer" class="btn-visit">Visit</a>` : ''}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('mouseenter', () => {
+          if (!isDetailOpen) {
+            changeAmbientBackground(char.image);
+          }
+        });
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-visit')) {
+            e.stopPropagation();
+            return;
+          }
+          openCharacterDetail(char);
+        });
+
+        corridorWorld.appendChild(card);
+
+        const lane = pattern[index % pattern.length];
+        cardNodes.push({
+          el: card,
+          index,
+          lane,
+          char
+        });
+      });
+    }
+
+    buildCorridorCards();
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildCorridorCards, 200);
+    });
+
+    // ================= KONTROL SCROLL & MOUSE PARALLAX 3D =================
+    let currentProgress = 0;
+    let targetProgress = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      if (isDetailOpen) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      targetProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+
+      if (window.scrollY > 60) {
+        scrollHint.style.opacity = '0';
+      } else {
+        scrollHint.style.opacity = '';
+      }
+    }, { passive: true });
+
+    function getCorridorMetrics() {
+      const w = window.innerWidth;
+      if (w < 640) {
+        // Mobile: 3 jalur (-1, 0, 1)
+        return { laneStepX: w * 0.28, zSpacing: 320, waveY: 22 };
+      } else if (w < 1100) {
+        // Laptop kecil: 5 jalur (-2, -1, 0, 1, 2)
+        return { laneStepX: w * 0.19, zSpacing: 270, waveY: 28 };
+      }
+      // Desktop / Monitor lebar: 5 jalur menyebar penuh dari ujung kiri ke kanan
+      return { laneStepX: Math.min(295, w * 0.195), zSpacing: 260, waveY: 32 };
+    }
+
+    let lastFrontIndex = -1;
+
+    function animateCorridor() {
+      currentProgress += (targetProgress - currentProgress) * 0.065;
+      smoothMouseX += (mouseX - smoothMouseX) * 0.06;
+      smoothMouseY += (mouseY - smoothMouseY) * 0.06;
+
+      const { laneStepX, zSpacing, waveY } = getCorridorMetrics();
+      const totalDepth = (cardNodes.length - 1) * zSpacing;
+      const cameraZ = currentProgress * totalDepth;
+
+      const gridOffset = (cameraZ * 0.35) % 65;
+      gridFloor.style.backgroundPosition = `0px ${gridOffset}px`;
+      gridCeiling.style.backgroundPosition = `0px ${gridOffset}px`;
+
+      const activeSector = Math.min(cardNodes.length, Math.floor(currentProgress * cardNodes.length) + 1);
+      depthText.textContent = `SECTOR ${String(activeSector).padStart(2, '0')} / ${String(cardNodes.length).padStart(2, '0')}`;
+
+      corridorWorld.style.transform = `
+        rotateY(${smoothMouseX * -4.2}deg)
+        rotateX(${smoothMouseY * 3.0}deg)
+      `;
+
+      let closestFrontIdx = 0;
+      let smallestAbsZ = Infinity;
+
+      cardNodes.forEach(({ el, index, lane }) => {
+        const baseZ = -index * zSpacing;
+        const z = baseZ + cameraZ;
+
+        // Posisi X menyebar 5 jalur dari kiri jauh (-2) ke kanan jauh (+2)
+        const x = lane * laneStepX;
+
+        // Variasi ketinggian Y bertingkat antar jalur agar membentuk lengkungan amfiteater 3D
+        const tierOffsetY = Math.abs(lane) === 2 ? -24 : (Math.abs(lane) === 1 ? 18 : -8);
+        const y = tierOffsetY + Math.sin(index * 1.15 + currentProgress * 5) * waveY;
+
+        // Sudut melengkung menghadap ke pusat penonton (efek dinding amfiteater)
+        const rotY = lane * -13;
+        const rotZ = lane * 1.2;
+
+        const isBehindCamera = z > 320;
+        const isTooFar = z < -3200;
+
+        if (!isBehindCamera && !isTooFar && Math.abs(z) < smallestAbsZ) {
+          smallestAbsZ = Math.abs(z);
+          closestFrontIdx = index;
+        }
+
+        let opacity = 1;
+        if (isBehindCamera) {
+          opacity = Math.max(0, 1 - (z - 120) / 200);
+        } else if (z < -1900) {
+          opacity = Math.max(0, 1 - (Math.abs(z) - 1900) / 1300);
+        }
+
+        el.style.transform = `
+          translate3d(${x}px, ${y}px, ${z}px)
+          rotateY(${rotY}deg)
+          rotateZ(${rotZ}deg)
+        `;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = Math.round(3500 + z);
+        el.style.pointerEvents = (opacity > 0.35 && z <= 220) ? 'auto' : 'none';
+      });
+
+      if (closestFrontIdx !== lastFrontIndex) {
+        if (cardNodes[lastFrontIndex]) {
+          cardNodes[lastFrontIndex].el.classList.remove('is-front');
+        }
+        if (cardNodes[closestFrontIdx]) {
+          cardNodes[closestFrontIdx].el.classList.add('is-front');
+        }
+        lastFrontIndex = closestFrontIdx;
+      }
+
+      requestAnimationFrame(animateCorridor);
+    }
+
+    animateCorridor();
+
+    // ================= PARTIKEL CAHAYA MELAYANG (AMBIENT PARTICLES) =================
+    const pCanvas = document.getElementById('particlesCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeParticleCanvas() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeParticleCanvas);
+    resizeParticleCanvas();
+
+    function initParticles() {
+      const count = window.innerWidth < 640 ? 30 : 65;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        size: Math.random() * 2.5 + 0.8,
+        speedY: -(Math.random() * 0.45 + 0.15),
+        driftX: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.55 + 0.15,
+        hue: Math.random() > 0.5 ? '244, 114, 182' : '167, 139, 250'
+      }));
+    }
+
+    initParticles();
+
+    function renderParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      particles.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.driftX;
+
+        if (p.y < -10) {
+          p.y = pCanvas.height + 10;
+          p.x = Math.random() * pCanvas.width;
+        }
+        if (p.x < -10) p.x = pCanvas.width + 10;
+        if (p.x > pCanvas.width + 10) p.x = -10;
+
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+        pCtx.fill();
+      });
+      requestAnimationFrame(renderParticles);
+    }
+
+    renderParticles();
+
+    // ================= LOGIKA HALAMAN PROFIL KARAKTER & OVERSCROLL CLOSE =================
+    let overscrollAccumulator = 0;
+    const OVERSCROLL_THRESHOLD = 280;
+    let touchStartY = 0;
+
+    function openCharacterDetail(char) {
+      isDetailOpen = true;
+      overscrollAccumulator = 0;
+      overscrollBar.style.width = '0%';
+
+      detailBannerImg.src = char.image;
+      detailSquareImg.src = char.image;
+      detailSeries.textContent = char.series;
+      detailTitle.textContent = char.name;
+      if (char.link) { detailVisitLink.href = char.link; detailVisitLink.style.display = 'inline-flex'; }
+      else { detailVisitLink.removeAttribute('href'); detailVisitLink.style.display = 'none'; }
+
+      detailDescription.innerHTML = char.description
+        .map(paragraph => `<p>${paragraph}</p>`)
+        .join('');
+
+      detailOverlay.scrollTop = 0;
+      detailOverlay.classList.add('open');
+      detailOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCharacterDetail() {
+      isDetailOpen = false;
+      overscrollAccumulator = 0;
+      overscrollBar.style.width = '0%';
+      detailOverlay.classList.remove('open');
+      detailOverlay.setAttribute('aria-hidden', 'true');
+    }
+
+    btnCloseDetail.addEventListener('click', closeCharacterDetail);
+
+    detailOverlay.addEventListener('click', (e) => {
+      if (e.target === detailOverlay) {
+        closeCharacterDetail();
+      }
+    });
+
+    detailOverlay.addEventListener('wheel', (e) => {
+      if (!isDetailOpen) return;
+
+      const atBottom = detailOverlay.scrollTop + detailOverlay.clientHeight >= detailOverlay.scrollHeight - 2;
+      const atTop = detailOverlay.scrollTop <= 0;
+
+      if ((atBottom && e.deltaY > 0) || (atTop && e.deltaY < 0)) {
+        overscrollAccumulator += Math.abs(e.deltaY);
+        const pct = Math.min(100, (overscrollAccumulator / OVERSCROLL_THRESHOLD) * 100);
+        overscrollBar.style.width = `${pct}%`;
+
+        if (overscrollAccumulator >= OVERSCROLL_THRESHOLD) {
+          closeCharacterDetail();
+        }
+      } else {
+        overscrollAccumulator = Math.max(0, overscrollAccumulator - 40);
+        overscrollBar.style.width = `${(overscrollAccumulator / OVERSCROLL_THRESHOLD) * 100}%`;
+      }
+    }, { passive: true });
+
+    detailOverlay.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    detailOverlay.addEventListener('touchmove', (e) => {
+      if (!isDetailOpen) return;
+      const currentY = e.touches[0].clientY;
+      const deltaY = touchStartY - currentY;
+
+      const atBottom = detailOverlay.scrollTop + detailOverlay.clientHeight >= detailOverlay.scrollHeight - 2;
+      const atTop = detailOverlay.scrollTop <= 0;
+
+      if ((atBottom && deltaY > 15) || (atTop && deltaY < -15)) {
+        overscrollAccumulator += Math.abs(deltaY) * 0.4;
+        const pct = Math.min(100, (overscrollAccumulator / OVERSCROLL_THRESHOLD) * 100);
+        overscrollBar.style.width = `${pct}%`;
+
+        if (overscrollAccumulator >= OVERSCROLL_THRESHOLD) {
+          closeCharacterDetail();
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isDetailOpen) {
+        closeCharacterDetail();
+      }
+    });
+
+    // Musik opsional. Pilihan pengguna disimpan; browser tetap dapat membatasi autoplay.
+    const musicToggle = document.getElementById('musicToggle');
+    const siteMusic = document.getElementById('siteMusic');
+    let musicOptIn = localStorage.getItem('nocturne-music-enabled') === 'true';
+    async function loadMusicConfig() {
+      try {
+        const response = await fetch('./music-data.json', { cache: 'no-store' });
+        if (!response.ok) return;
+        const config = await response.json();
+        const track = (config.tracks || []).find(item => item.src);
+        if (track) siteMusic.src = track.src;
+      } catch (_) {}
+    }
+    function updateMusicButton() {
+      const playing = !siteMusic.paused;
+      musicToggle.textContent = playing ? 'Ⅱ' : '♫';
+      musicToggle.setAttribute('aria-pressed', String(musicOptIn));
+      musicToggle.setAttribute('aria-label', musicOptIn ? 'Matikan musik otomatis' : 'Aktifkan musik');
+      musicToggle.title = playing ? 'Musik sedang diputar — klik untuk berhenti' : 'Klik untuk mengaktifkan musik';
+    }
+    musicToggle.addEventListener('click', async () => {
+      if (!siteMusic.src) await loadMusicConfig();
+      if (!siteMusic.src) { musicToggle.title = 'Belum ada file musik di music-data.json'; return; }
+      if (!siteMusic.paused) {
+        musicOptIn = false;
+        localStorage.setItem('nocturne-music-enabled', 'false');
+        siteMusic.pause();
+      } else {
+        musicOptIn = true;
+        localStorage.setItem('nocturne-music-enabled', 'true');
+        try { await siteMusic.play(); } catch (_) { musicToggle.title = 'Browser memblokir autoplay. Klik sekali lagi untuk memutar.'; }
+      }
+      updateMusicButton();
+    });
+    siteMusic.addEventListener('play', updateMusicButton);
+    siteMusic.addEventListener('pause', updateMusicButton);
+    await loadMusicConfig();
+    if (musicOptIn && siteMusic.src) {
+      try { await siteMusic.play(); } catch (_) { /* browser may require a fresh user gesture */ }
+    }
+    updateMusicButton();
+    })();
+  </script>
 </body>
 </html>
