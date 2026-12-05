@@ -44,7 +44,7 @@
   "photos": [
     {
       "title": "Portrait study 01",
-      "src": "./karakter/akari/image/aakame.jpg",
+      "src": "./karakter/akari/image/portrait.svg",
       "tone": "#b67f98",
       "createdAt": "2026-10-23T00:00:00.000Z",
       "updatedAt": "2026-10-23T00:00:00.000Z",
@@ -53,7 +53,7 @@
     },
     {
       "title": "Quiet afternoon",
-      "src": "./karakter/akari/image/akame.jpg",
+      "src": "./karakter/akari/image/school-clothes.svg",
       "tone": "#b67f98",
       "createdAt": "2026-10-23T00:00:00.000Z",
       "updatedAt": "2026-10-23T00:00:00.000Z",
@@ -62,7 +62,7 @@
     },
     {
       "title": "A little daydream",
-      "src": "./karakter/akari/image/akame-and-moon.jpg",
+      "src": "./karakter/akari/image/memory.svg",
       "tone": "#b67f98",
       "createdAt": "2026-10-23T00:00:00.000Z",
       "updatedAt": "2026-10-23T00:00:00.000Z",
@@ -71,7 +71,7 @@
     },
     {
       "title": "The stargazer",
-      "src": "./karakter/akari/image/akame-desain.jpg",
+      "src": "./karakter/akari/image/thumbnail.svg",
       "tone": "#b67f98",
       "createdAt": "2026-10-23T00:00:00.000Z",
       "updatedAt": "2026-10-23T00:00:00.000Z",
@@ -80,7 +80,7 @@
     },
     {
       "title": "Memory fragment",
-      "src": "./karakter/akari/image/akame-ga-kill.jpg",
+      "src": "./karakter/akari/image/portrait.svg",
       "tone": "#b67f98",
       "createdAt": "2026-10-23T00:00:00.000Z",
       "updatedAt": "2026-10-23T00:00:00.000Z",
