@@ -1,1 +1,9 @@
-window.NX_CONFIG={owner:'cafdycaffy',repo:'cafdycaffy.github.io',branch:'main',characterDirectory:'karakter',cacheKey:'nx_character_catalog_v1',cacheTTL:21600000};
+window.NN_CONFIG = Object.freeze({
+  owner:"cafdycaffy",
+  repository:"cafdycaffy.github.io",
+  branch:"main",
+  characterFolder:"karakter",
+  cachePrefix:"nn:",
+  cacheTTL:30 * 60 * 1000,
+  contact:"mailto:hello@cafdycaffy.github.io"
+});
